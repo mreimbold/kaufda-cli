@@ -1,0 +1,76 @@
+version: 2
+
+project_name: kaufda-cli
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: kaufda-cli
+    main: ./cmd/kaufda
+    binary: kaufda-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+
+universal_binaries:
+  - id: kaufda-cli-universal
+    ids:
+      - kaufda-cli
+    name_template: kaufda-cli
+    replace: true
+
+archives:
+  - id: default
+    format: tar.gz
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ if eq .Os "darwin" }}macos{{ else }}{{ .Os }}{{ end }}_{{ if eq .Arch "all" }}universal{{ else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  prerelease: auto
+
+brews:
+  - name: kaufda-cli
+    repository:
+      owner: mreimbold
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/mreimbold/kaufda-cli
+    description: CLI for kaufda.de local offers
+    license: MIT
+    install: |
+      bin.install "kaufda-cli"
+    test: |
+      system "#{bin}/kaufda-cli", "--version"
