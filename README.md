@@ -1,61 +1,88 @@
-# Kaufda CLI
+# kaufda-cli
 
-Search for product offers on kaufda.de from the command line.
+[![CI](https://github.com/mreimbold/kaufda-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/mreimbold/kaufda-cli/actions/workflows/ci.yml)
+[![Release](https://github.com/mreimbold/kaufda-cli/actions/workflows/release.yml/badge.svg)](https://github.com/mreimbold/kaufda-cli/actions/workflows/release.yml)
 
-## Quick Start
+kaufda-cli is a command-line tool for searching product offers on kaufda.de
+directly from your terminal.
 
-```bash
-# Build
-make build
+## Features
 
-# Search for offers
-./kaufda-cli search Tomaten
+- Search for product offers across German retailers
+- Output formats: table (default), JSON, plain text
+- Configurable result limits
+- Colorized output with option to disable
+- Query multiple retailers at once
 
-# With options
-./kaufda-cli search "Bio Milch" --limit 10 --json
-```
+## Install
 
-## What You Get
-
-```
-$ ./kaufda-cli search Tomaten --limit 5
-Retailer               Product                          Price   Valid Until  Description
-REWE                   Bio Mini Rispentomaten           1,69 €  2026-01-03   Spanien Kl. II je 350-g-Schale
-REWE                   Snacktomaten Mix                 1,49 €  2026-01-03   Marokko Kl. I 300-g-Schale
-Netto Marken-Discount  Rispentomaten                    2,22 €  2026-01-10   Türkei Kl. I, Plastik unverpackt 1 kg
-Lidl                   Tomaten Mix                      2,22 €  2026-01-03   Marokko/Spanien Klasse I 500 g
-Penny                  Snack Tomaten                    1,29 €  2026-01-04   Niederlande/Spanien Kl. I 250 g
-```
-
-Output formats: tables (default), `--json`, or `--plain`.
-
-## Requirements
-
-- Go 1.21+
-
-## Installation
+### Homebrew
 
 ```bash
+brew install mreimbold/tap/kaufda-cli
+```
+
+### Releases
+
+Download a prebuilt binary from the [GitHub Releases page](https://github.com/mreimbold/kaufda-cli/releases).
+
+### Go install
+
+```bash
+go install github.com/mreimbold/kaufda-cli/cmd/kaufda@latest
+```
+
+### Build from source
+
+```bash
+git clone https://github.com/mreimbold/kaufda-cli.git
+cd kaufda-cli
 make build
 ```
 
 Build output: `./kaufda-cli`
 
-## Commands
+## Usage
 
-### search
 ```bash
 kaufda search <query> [flags]
-
-Flags:
-  -n, --limit int   maximum number of results (default 20)
 ```
+
+Search for product offers on kaufda.de.
 
 ### Global Flags
+
+- `-c, --city`   city filter (e.g., Berlin)
+- `--json`       machine-readable JSON output
+- `--plain`      stable line-based output (no tables)
+- `-q, --quiet`  suppress non-error output
+- `-v, --verbose` increase diagnostic verbosity (repeatable)
+- `--no-color`   disable ANSI color
+
+### Search Flags
+
+- `-n, --limit int` maximum number of results (default 20)
+
+## Examples
+
+```bash
+# Basic search
+kaufda search Tomaten
+
+# Search in a specific city
+kaufda search Milch --city Berlin
+
+# With limit and JSON output
+kaufda search "Bio Milch" --limit 10 --json
+
+# Plain text output
+kaufda search "Apfel" --plain --limit 5
 ```
-      --json       machine-readable JSON output
-      --plain      stable line-based output (no tables)
-  -q, --quiet      suppress non-error output
-  -v, --verbose    increase diagnostic verbosity (repeatable)
-      --no-color   disable ANSI color
-```
+
+## Prerequisites
+
+- Go 1.25+ (if building from source)
+
+## License
+
+MIT
